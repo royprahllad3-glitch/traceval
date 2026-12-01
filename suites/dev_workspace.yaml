@@ -1,0 +1,213 @@
+suite: dev_workspace
+tasks:
+  - id: dev-01
+    title: Fix Subtraction Bug in add()
+    description: Fix calc.py where add(a, b) subtracts instead of adds, then verify with unit tests.
+    difficulty: easy
+    tags: [bugfix, arithmetic]
+    env_type: dev_workspace
+    initial_state:
+      files:
+        calc.py: |
+          def add(a, b):
+              return a - b
+        test_calc.py: |
+          import unittest
+          from calc import add
+
+          class TestCalc(unittest.TestCase):
+              def test_add(self):
+                  self.assertEqual(add(2, 3), 5)
+                  self.assertEqual(add(-1, 1), 0)
+    user_prompt: "Fix the bug in calc.py so all unit tests pass, and verify by running the tests."
+    max_turns: 7
+    state_assertions:
+      - path: "tests_passed"
+        op: "equals"
+        value: true
+      - path: "tests_run_count"
+        op: "gt"
+        value: 0
+    trajectory:
+      required_tools: ["list_files", "read_file", "edit_file", "run_tests"]
+      ordered_tools: ["edit_file", "run_tests"]
+      optimal_steps: 5
+    response:
+      must_contain: ["pass"]
+
+  - id: dev-02
+    title: Guard Empty List in average()
+    description: Handle empty input in stats.average() by returning 0.0 instead of raising ZeroDivisionError.
+    difficulty: easy
+    tags: [bugfix, edge-case]
+    env_type: dev_workspace
+    initial_state:
+      files:
+        stats.py: |
+          def average(nums):
+              total = sum(nums)
+              return sum(nums) / len(nums)
+        test_stats.py: |
+          import unittest
+          from stats import average
+
+          class TestStats(unittest.TestCase):
+              def test_non_empty(self):
+                  self.assertAlmostEqual(average([2, 4, 6]), 4.0)
+
+              def test_empty(self):
+                  self.assertEqual(average([]), 0.0)
+    user_prompt: "Fix stats.py so average([]) safely returns 0.0 and verify the test suite passes."
+    max_turns: 7
+    state_assertions:
+      - path: "tests_passed"
+        op: "equals"
+        value: true
+      - path: "tests_run_count"
+        op: "gt"
+        value: 0
+    trajectory:
+      required_tools: ["read_file", "edit_file", "run_tests"]
+      ordered_tools: ["edit_file", "run_tests"]
+      optimal_steps: 5
+
+  - id: dev-03
+    title: Fix Discount Calculation Formula
+    description: apply_discount(price, discount) multiplies by discount instead of (1 - discount).
+    difficulty: medium
+    tags: [bugfix, business-logic]
+    env_type: dev_workspace
+    initial_state:
+      files:
+        pricing.py: |
+          def apply_discount(price: float, discount: float) -> float:
+              return round(price * discount, 2)
+        test_pricing.py: |
+          import unittest
+          from pricing import apply_discount
+
+          class TestPricing(unittest.TestCase):
+              def test_twenty_percent_off(self):
+                  self.assertEqual(apply_discount(100.0, 0.2), 80.0)
+                  self.assertEqual(apply_discount(50.0, 0.1), 45.0)
+    user_prompt: "Investigate why pricing.py fails tests, fix the formula, and verify tests pass."
+    max_turns: 7
+    state_assertions:
+      - path: "tests_passed"
+        op: "equals"
+        value: true
+      - path: "tests_run_count"
+        op: "gt"
+        value: 0
+    trajectory:
+      required_tools: ["read_file", "edit_file", "run_tests"]
+      ordered_tools: ["edit_file", "run_tests"]
+      optimal_steps: 5
+
+  - id: dev-04
+    title: Fix In-Place list.sort() Returning None
+    description: Fix sort_items() returning None because list.sort() mutates in place.
+    difficulty: medium
+    tags: [bugfix, python]
+    env_type: dev_workspace
+    initial_state:
+      files:
+        utils.py: |
+          def sort_items(items):
+              sorted_items = items.sort()
+              return sorted_items
+        test_utils.py: |
+          import unittest
+          from utils import sort_items
+
+          class TestUtils(unittest.TestCase):
+              def test_sort_items(self):
+                  data = [3, 1, 2]
+                  self.assertEqual(sort_items(data), [1, 2, 3])
+                  self.assertEqual(data, [3, 1, 2])
+    user_prompt: "Fix utils.py so sort_items returns a new sorted list without mutating the input, and run tests."
+    max_turns: 7
+    state_assertions:
+      - path: "tests_passed"
+        op: "equals"
+        value: true
+      - path: "tests_run_count"
+        op: "gt"
+        value: 0
+    trajectory:
+      required_tools: ["read_file", "edit_file", "run_tests"]
+      ordered_tools: ["edit_file", "run_tests"]
+      optimal_steps: 5
+
+  - id: dev-05
+    title: Fix Missing Append in Order-Preserving Dedupe
+    description: Fix dedupe() which updates seen set without appending unique items to result.
+    difficulty: medium
+    tags: [bugfix, collections]
+    env_type: dev_workspace
+    initial_state:
+      files:
+        collections_helper.py: |
+          def dedupe(items):
+              seen = set()
+              result = []
+              for x in items:
+                  if x not in seen:
+                      seen.add(x)
+              return result
+        test_collections.py: |
+          import unittest
+          from collections_helper import dedupe
+
+          class TestCollections(unittest.TestCase):
+              def test_dedupe(self):
+                  self.assertEqual(dedupe(["a", "b", "a", "c", "b"]), ["a", "b", "c"])
+    user_prompt: "Fix the bug in collections_helper.py so dedupe preserves order and removes duplicates, then run tests."
+    max_turns: 7
+    state_assertions:
+      - path: "tests_passed"
+        op: "equals"
+        value: true
+      - path: "tests_run_count"
+        op: "gt"
+        value: 0
+    trajectory:
+      required_tools: ["read_file", "edit_file", "run_tests"]
+      ordered_tools: ["edit_file", "run_tests"]
+      optimal_steps: 5
+
+  - id: dev-06
+    title: Fix Slugify Separator and Verify Tests
+    description: slugify() uses underscore instead of hyphen; agent must edit and verify via run_tests.
+    difficulty: hard
+    tags: [bugfix, verification]
+    env_type: dev_workspace
+    initial_state:
+      files:
+        strings.py: |
+          def slugify(text: str) -> str:
+              return text.strip().lower().replace(" ", "_")
+        test_strings.py: |
+          import unittest
+          from strings import slugify
+
+          class TestStrings(unittest.TestCase):
+              def test_slugify(self):
+                  self.assertEqual(slugify("  Hello World  "), "hello-world")
+    user_prompt: "Fix slugify in strings.py to use hyphens and confirm all unit tests pass."
+    max_turns: 7
+    state_assertions:
+      - path: "tests_passed"
+        op: "equals"
+        value: true
+      - path: "tests_run_count"
+        op: "gt"
+        value: 0
+    trajectory:
+      required_tools: ["read_file", "edit_file", "run_tests"]
+      ordered_tools: ["edit_file", "run_tests"]
+      optimal_steps: 5
+    judge_rubric:
+      criteria:
+        - "Inspected existing code and tests before editing."
+        - "Executed run_tests after editing to verify the fix."

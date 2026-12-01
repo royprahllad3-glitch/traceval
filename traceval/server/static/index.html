@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traceval — Agent & Tool-Use Eval Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">TV</div>
+        <div>
+          <div class="brand-name">Traceval</div>
+          <div class="brand-sub">Agent Eval Harness</div>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="btn-launch-modal" class="btn btn-primary">+ Run Evaluation</button>
+        <button id="btn-toggle-diff" class="btn btn-ghost">Compare Runs</button>
+      </div>
+
+      <div class="sidebar-section-title">Evaluation Runs</div>
+      <div id="runs-list" class="runs-list"></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="run-title">Select an evaluation run</h1>
+          <p id="run-subtitle" class="muted">Inspect pass@k, pass^k consistency, grader breakdowns, and multi-step tool traces.</p>
+        </div>
+        <div class="topbar-badges" id="topbar-badges"></div>
+      </header>
+
+      <section id="diff-panel" class="card hidden">
+        <div class="card-header">
+          <h2>Run-vs-Run Regression Diff</h2>
+          <div class="diff-selectors">
+            <label>Baseline <select id="diff-baseline"></select></label>
+            <label>Candidate <select id="diff-candidate"></select></label>
+            <button id="btn-run-diff" class="btn btn-primary btn-sm">Compute Diff</button>
+          </div>
+        </div>
+        <div id="diff-results"></div>
+      </section>
+
+      <section id="kpi-grid" class="kpi-grid"></section>
+
+      <section class="content-split">
+        <div class="card tasks-card">
+          <div class="card-header">
+            <h2>Tasks &amp; Multi-Trial Consistency</h2>
+            <div class="filter-pills">
+              <button class="pill active" data-filter="all">All</button>
+              <button class="pill" data-filter="passed">Passed</button>
+              <button class="pill" data-filter="flaky">Flaky</button>
+              <button class="pill" data-filter="failed">Failed</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="tasks-table">
+              <thead>
+                <tr>
+                  <th>Task</th>
+                  <th>Diff</th>
+                  <th>Trials</th>
+                  <th>pass@k</th>
+                  <th>pass^k</th>
+                  <th>Score</th>
+                  <th>Eff.</th>
+                </tr>
+              </thead>
+              <tbody id="tasks-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card trace-card">
+          <div class="card-header">
+            <div>
+              <h2 id="trace-title">Trace &amp; State Inspector</h2>
+              <div id="trace-meta" class="muted small">Click any task row or trial pill to inspect its trajectory</div>
+            </div>
+            <div id="trial-tabs" class="trial-tabs"></div>
+          </div>
+          <div id="trace-body" class="trace-body">
+            <div class="empty-state">Select a task on the left to inspect tool calls, grader assertions, and environment state diffs.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="launch-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Launch New Evaluation Run</h3>
+        <button id="btn-close-modal" class="icon-btn">&times;</button>
+      </div>
+      <form id="launch-form" class="modal-form">
+        <label>
+          Benchmark Suite
+          <select name="suite" id="form-suite">
+            <option value="all">all (16 tasks)</option>
+            <option value="customer_ops">customer_ops (6 tasks)</option>
+            <option value="dev_workspace">dev_workspace (6 tasks)</option>
+            <option value="data_analyst">data_analyst (4 tasks)</option>
+          </select>
+        </label>
+        <div class="form-row">
+          <label>
+            Provider
+            <select name="provider" id="form-provider">
+              <option value="mock">mock (Offline Simulator)</option>
+              <option value="openai">openai</option>
+              <option value="anthropic">anthropic</option>
+              <option value="gemini">gemini</option>
+              <option value="ollama">ollama (Local)</option>
+            </select>
+          </label>
+          <label>
+            Model ID
+            <input type="text" name="model_id" id="form-model" value="mock-frontier" required />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            Trials per Task (k)
+            <input type="number" name="trials_per_task" min="1" max="10" value="3" />
+          </label>
+          <label>
+            Concurrency
+            <input type="number" name="concurrency" min="1" max="16" value="6" />
+          </label>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" name="use_judge" checked />
+          <span>Enable Rubric LLM-as-a-Judge Grader</span>
+        </label>
+        <label>
+          Notes (optional)
+          <input type="text" name="notes" placeholder="e.g. Prompt v2 with policy check reminder" />
+        </label>
+        <div id="launch-error" class="error-banner hidden"></div>
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-modal" class="btn btn-ghost">Cancel</button>
+          <button type="submit" id="btn-submit-run" class="btn btn-primary">Run Evaluation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

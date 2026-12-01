@@ -128,7 +128,7 @@ body {
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px;
 }
 
@@ -159,6 +159,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 16px;
+  min-width: 0;
 }
 .card-header {
   display: flex;
@@ -278,6 +279,10 @@ body {
   gap: 10px;
   padding: 8px 0;
   border-bottom: 1px solid rgba(37, 48, 71, 0.5);
+}
+.grader-row > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .grader-row:last-child { border-bottom: none; }
 
